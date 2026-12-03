@@ -1,5 +1,5 @@
 [project]
-name = "AdventOfCode v2"
+name = "AdventOfCode"
 description = "With pytest magic"
 version = "2.0"
 authors = [{ name = "MV", email = "nope@nope.at" }]
@@ -25,6 +25,11 @@ dependencies = ['advent-of-code-data',
 dev = []
 
 [build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["computer", "parsers", "point"]
 
 [tool.pytest.ini_options]
 markers = [
