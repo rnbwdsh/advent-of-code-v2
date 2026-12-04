@@ -1,0 +1,32 @@
+from typing import List
+
+import pytest
+
+
+def consistency_check(line, chunk_len):
+    line += "?" * (chunk_len - (len(line) % chunk_len))
+    chunks = [line[i:i + chunk_len] for i in range(0, len(line), chunk_len)]
+    chars_per_chunk = ({chunks[chunk_id][i] for chunk_id in range(len(chunks))} for i in range(len(chunks[0])))
+    return not any(len(cp - set("?")) > 1 for cp in chars_per_chunk)
+
+
+# noinspection PyTypeChecker
+@pytest.mark.data(("""rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r"""), 31, 16)
+def test_04(data: List[str], level):
+    return sum(next(min_len for min_len in range(1, len(line) + 1)
+                    if consistency_check(line, min_len))
+               for line in (["".join(data)] if level else data))
+
