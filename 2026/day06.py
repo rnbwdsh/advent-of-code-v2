@@ -19,22 +19,21 @@ def grid_coordinates(g: nx.Graph) -> dict[int, Point]:
     return {light: Point((d + n - from_a[light]) // 2,  (d + n - from_b[light]) // 2) for light, d in from_corner.items()}
 
 
-def place(coords: Dict[int, Point], anchors: Dict[int, Point], wanted: int) -> Point:
-    """Find the grid mapping (a*x + b*y + tx, c*x + d*y + ty) that lights 1, 2 and 3 pin down."""
-    a, b, c, d, tx, ty, px, py = z3.Ints("a b c d tx ty px py")
-    s = z3.Solver()
-    s.add(z3.Abs(a) + z3.Abs(b) == 1)
-    s.add(z3.Abs(c) + z3.Abs(d) == 1)
-    s.add(a * c + b * d == 0)  # each row is a signed axis
-    for light, (target_x, target_y) in anchors.items():
-        x, y = coords[light]
-        s.add(a * x + b * y + tx == target_x)
-        s.add(c * x + d * y + ty == target_y)
-    wx, wy = coords[wanted]
-    s.add(px == a * wx + b * wy + tx)
-    s.add(py == c * wx + d * wy + ty)
-    assert s.check() == z3.sat, "lights 1, 2 and 3 do not pin down a grid mapping"
-    return Point(s.model()[px].as_long(), s.model()[py].as_long())
+def place(pos: Dict[int, Point], anchors: Dict[int, Point], wanted: int) -> Point:
+    """Find the grid mapping (a*x + tx, b*y + ty) that lights 1, 2 and 3 pin down."""
+    a, b, tx, ty, px, py = z3.Ints("a b tx ty px py")
+    for flip in (True, False):
+        s = z3.Solver()
+        for light, (target_x, target_y) in anchors.items():
+            x, y = (pos[light] if flip else pos[light][::-1])
+            s.add(a * x + tx == target_x)
+            s.add(b * y + ty == target_y)
+        wx, wy = pos[wanted] if flip else pos[wanted][::-1]
+        s.add(px == a * wx + tx)
+        s.add(py == b * wy + ty)
+        if s.check() == z3.sat:
+            return Point(s.model()[px].as_long(), s.model()[py].as_long())
+    assert False, "lights 1, 2 and 3 do not pin down a grid mapping"
 
 
 @pytest.mark.data('7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3', 6, None)
