@@ -1,5 +1,4 @@
 from math import isqrt
-from typing import List, Dict
 
 import networkx as nx
 import pytest
@@ -16,10 +15,11 @@ def grid_coordinates(g: nx.Graph) -> dict[int, Point]:
     axis_a, axis_b = (c for c in corners if from_corner[c] == n)
     from_a = nx.single_source_shortest_path_length(g, axis_a)
     from_b = nx.single_source_shortest_path_length(g, axis_b)
-    return {light: Point((d + n - from_a[light]) // 2,  (d + n - from_b[light]) // 2) for light, d in from_corner.items()}
+    return {light: Point((d + n - from_a[light]) // 2, (d + n - from_b[light]) // 2)
+            for light, d in from_corner.items()}
 
 
-def place(pos: Dict[int, Point], anchors: Dict[int, Point], wanted: int) -> Point:
+def place(pos: dict[int, Point], anchors: dict[int, Point], wanted: int) -> Point:
     """Find the grid mapping (a*x + tx, b*y + ty) that lights 1, 2 and 3 pin down."""
     a, b, tx, ty, px, py = z3.Ints("a b tx ty px py")
     for flip in (True, False):
@@ -37,7 +37,7 @@ def place(pos: Dict[int, Point], anchors: Dict[int, Point], wanted: int) -> Poin
 
 
 @pytest.mark.data('7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3', 6, None)
-def test_06(data: List[str], level):
+def test_06(data: list[str], level: int) -> int | str:
     g = nx.Graph()
     for line in data:
         light1, wired_to = line.split("-")

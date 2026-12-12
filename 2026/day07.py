@@ -1,7 +1,7 @@
-from typing import List
+from collections.abc import Iterator
 
 import pytest
-from sympy import linsolve, symbols
+from sympy import Expr, linsolve, symbols
 
 from point import Point
 
@@ -14,8 +14,8 @@ G is +0,-0 from H
 SHOVEL is between F and C
 F is at 9960,13817
 D is between E and B''', "10185,13797", None)
-def test_07(data: List[str], level):
-    def line_equations(line: str):
+def test_07(data: list[str], level: int) -> str:
+    def line_equations(line: str) -> Iterator[Expr | Point]:
         for magic in [" is at ", " is between ", " is ", " from ", " and "]:
             line = line.replace(magic, " ")
         (vx, vy), *rest = [Point(*map(int, t.split(","))) if "," in t else

@@ -9,11 +9,11 @@ TILES = {"|": {U, D}, "-": {L, R}, "F": {D, R}, "7": {D, L}, "L": {U, R}, "J": {
 SHAPES = {frozenset(dirs): tile for tile, dirs in TILES.items()}
 
 
-def connects(tile, d):
+def connects(tile: str, d: Point) -> bool:
     return OPPOSITE[d] in TILES.get(tile, ())
 
 
-def deduce(board):
+def deduce(board: np.ndarray) -> np.ndarray:
     """Deduce the shape of every damaged trace that is forced by its neighbours."""
     board = np.pad(board, 1, constant_values="#")
     changed = True
@@ -33,7 +33,7 @@ def deduce(board):
     return board[1:-1, 1:-1]
 
 
-def complete_loop(board):
+def complete_loop(board: np.ndarray) -> np.ndarray:
     """Close all traces into a single loop with CP-SAT and return its print time."""
     cells = [Point(index) for index in np.ndindex(board.shape) if board[index] != "#"]
     index = {p: i for i, p in enumerate(cells)}
@@ -57,7 +57,8 @@ def complete_loop(board):
 
     for p in cells:
         if board[p] == ".":
-            ports = {d for d in DIR if (p, d) in arcs and solver.value(arcs[p, d]) + solver.value(arcs[p + d, OPPOSITE[d]])}
+            ports = {d for d in DIR
+                     if (p, d) in arcs and solver.value(arcs[p, d]) + solver.value(arcs[p + d, OPPOSITE[d]])}
             board[p] = SHAPES[frozenset(ports)]
     return board
 
@@ -68,7 +69,7 @@ F...F.
 L..7..
 ......
 ...#..''', 290521, 662985)
-def test_09(data: np.array, level):
+def test_09(data: np.ndarray, level: int) -> int:
     data = deduce(data)
     data = complete_loop(data) if level else data
     return sum(COST[tile] * (1 + row + 1000 * col) for (row, col), tile in np.ndenumerate(data) if tile in COST)

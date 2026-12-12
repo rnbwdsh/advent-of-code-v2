@@ -34,5 +34,5 @@ def lookup(g: npt.NDArray[np.uint8], level: int) -> int:
 .......
 .......
 #..#..#"""), 5, 6)
-def test_03(data: np.array, level):
+def test_03(data: np.ndarray, level: int) -> int:
     return lookup((data == "#").astype(np.uint8), level)

@@ -34,9 +34,9 @@ def show(ship):
         arr[int(x), int(y)] = col
     plt.imshow(np.rot90(arr), cmap="Greys")
 
-def test_11(data: List[int], level_a):
-    painted = paint_ship(data, level_a)
-    if not level_a:
+def test_11(data: List[int], level):
+    painted = paint_ship(data, level)
+    if not level:
         return len(painted)
     else:
         show(painted)

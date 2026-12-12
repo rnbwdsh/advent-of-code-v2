@@ -1,7 +1,6 @@
 import multiprocessing
 from functools import cache
 from heapq import heappop, heappush
-from typing import List
 
 import networkx as nx
 import numpy as np
@@ -27,7 +26,7 @@ class Region:
         return target if target in self.maze else cell
 
 
-def solve_multi(regions: List[Region]) -> int:
+def solve_multi(regions: list[Region]) -> int:
     queue = [((max(r.distances[START] for r in regions)), 0, (START,) * len(regions))]
     seen = set()
     while queue:
@@ -44,7 +43,7 @@ def solve_multi(regions: List[Region]) -> int:
                 heappush(queue, (moves + 1 + heuristic, moves + 1, nxt))
     raise RuntimeError
 
-def solve_chunk(chunk, level):
+def solve_chunk(chunk: str, level: int) -> int:
     world = np.array([list(line) for line in chunk.split("\n")])
     walls = np.flatnonzero((world == "#").all(axis=0))
     parts = [world[1:-1, a + 1:b] for a, b in zip(walls, walls[1:])]
@@ -77,7 +76,7 @@ def solve_chunk(chunk, level):
 #.#.#.###.###.#.#.###.#.#
 #.#....S#.....#S#...#..S#
 #########################''', 48384, 11424)
-def test_10(data: List[str], level):
+def test_10(data: list[str], level: int) -> int:
     # forkserver (the 3.14 default) re-imports networkx in every worker; fork shares it
     with multiprocessing.get_context("fork").Pool() as pool:
-        return np.prod(pool.starmap(solve_chunk, [(chunk, level) for chunk in data]))
+        return int(np.prod(pool.starmap(solve_chunk, [(chunk, level) for chunk in data])))

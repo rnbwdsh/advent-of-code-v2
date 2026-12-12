@@ -20,7 +20,7 @@ def apply_key(state: int, key: str) -> int:
 
 
 @pytest.mark.data(("""[9] [*9] [/2] [1->9] [oct] [bksp]"""), 4268, 35332647)
-def test_05(data: str, level):
+def test_05(data: str, level: int) -> int:
     keys = [token.strip("[]") for token in data.split()]
     seen = {0}
     queue = deque([(0, 0)])

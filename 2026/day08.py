@@ -1,5 +1,4 @@
 from math import isqrt
-from typing import List
 
 import pytest
 
@@ -14,13 +13,13 @@ def letter_at(seed: str, offset: int) -> str:
     while n * (n + 1) // 2 <= target:
         n += 1
     prev_len = len(seed) + n * (n - 1) // 2
-    return letter_at(seed, offset=2 * n + prev_len - offset)
+    return letter_at(seed, offset=2 * n - 2 + prev_len - offset)
 
 
 @pytest.mark.data('''Seed: abcde
 Password start: 60
 Password length: 8''', "dceacbed", "edebcaac")
-def test_08(data: List[str], level):
+def test_08(data: list[str], level: int) -> str:
     seed = data[0][6:]
     pw_start = int(data[1][len("Password start: "):]) + (100000000000000 if level else 0)
     pw_len = int(data[2][len("Password length: "):])

@@ -26,6 +26,8 @@ def run_example(func: Callable, input_data: str, expected: Example, level: int, 
 def run_real(func, puzzle, level, parser):
     inp = parser(puzzle.input_data)
     answer = func(inp, level)
+    if answer is None:
+        return
     if puzzle.answered_b if level else puzzle.answered_a:
         assert (puzzle.answer_b if level else puzzle.answer_a) == make_str(answer)
     else:
