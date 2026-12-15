@@ -52,9 +52,8 @@ def assemble(rec: list[str], devices: dict[str, Device], side_len: int) -> Devic
                 offset = i if d[0] == 0 else j
                 ports.append(((i, j, ti), (d, offset * side_len + pos)))
 
-    sources = [node for node, _ in ports]
-    paths = [nx.single_source_dijkstra_path_length(graph, source, weight="weight") for source in sources]
-    return Device([label for _, label in ports], [[path.get(dst, inf) for dst in sources] for path in paths]).prune()
+    paths = [nx.single_source_dijkstra_path_length(graph, source, weight="weight") for source, _ in ports]
+    return Device([label for _, label in ports], [[path.get(dst, inf) for dst, _ in ports] for path in paths]).prune()
 
 
 @pytest.mark.data('''Room "T":
